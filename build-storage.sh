@@ -447,9 +447,6 @@ do_boot() {
             if [[ "$BOARD" == "cloudbook" ]]; then
                 sed -i '3cset default=4' "${SCRIPT_DIR}/grub.cfg"
             fi
-            if [[ "$DOCKER_MODE" == "docker" ]]; then
-                sed -i '3cset default=27' "${SCRIPT_DIR}/grub.cfg"
-            fi
             if [[ -e "${PATH_OUT}/images/partition-table.img" ]]; then
                 set +E
                 local swap_device_guid=$("${PATH_ROOT}/build-scripts/debian/cix_tool" --release-tool --gpt -f "${PATH_OUT}/images/partition-table.img" --dump swap | grep "part guid: " | awk -F "part guid: " '{print $2}')
