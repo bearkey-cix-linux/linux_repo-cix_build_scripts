@@ -12,7 +12,7 @@ for_each_build_script() {
         "build-dm-verity.sh"
         "build-vpu_test.sh"
         "build-kernel.sh"
-        "build-firmware-radxa-O6.sh"
+        #"build-firmware-radxa-O6.sh"
         "build-vpu_driver.sh"
         "build-npu-driver.sh"
         "build-csidma-driver.sh"
@@ -38,13 +38,39 @@ for_each_build_script() {
 }
 
 readonly DO_DESC_build="build all modules"
+
 do_build() {
+    # Override local debs and txt only when -K docker
+    if [[ "${DOCKER_MODE}" == "docker" ]]; then
+        echo "DOCKER_MODE=${DOCKER_MODE}, copy local debs/txt"
+
+        if [[ -d "${PATH_ROOT}/debs" ]]; then
+            mkdir -p "${PATH_ROOT}/ext/output/cix_evb/debs"
+
+            if ls "${PATH_ROOT}/debs/"*.deb >/dev/null 2>&1; then
+                cp -avf "${PATH_ROOT}/debs/"*.deb \
+                    "${PATH_ROOT}/ext/output/cix_evb/debs/"
+            fi
+
+            if ls "${PATH_ROOT}/debs/"*.txt >/dev/null 2>&1; then
+                cp -avf "${PATH_ROOT}/debs/"*.txt \
+                    "${PATH_ROOT}/ext/"
+            fi
+        else
+            echo "no ${PATH_ROOT}/debs directory, skip"
+        fi
+    else
+        echo "DOCKER_MODE=${DOCKER_MODE}, skip local debs/txt copy"
+    fi
+
     if [[ -e "${PATH_ROOT}/output" ]]; then
         cp -drfp "${PATH_ROOT}/ext/output" "${PATH_ROOT}"
     fi
+
     if [[ -e "${PATH_ROOT}/out" ]]; then
         cp -drfp "${PATH_ROOT}/ext/out" "${PATH_ROOT}"
     fi
+
     for_each_build_script build
 }
 

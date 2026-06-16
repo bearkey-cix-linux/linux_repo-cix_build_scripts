@@ -628,9 +628,9 @@ do_disk() {
         images="${images} --image-file ${path}/verity_hash.img --image-name verity_hash --image-uuid 7d4e2c1b-6a9f-4e8c-9d2a-1b2c3d4e5f67 --image-type-uuid 1c3e5f7a-9b8d-4c7e-8f9a-2b3c4d5e6f78"
     fi
 
-    if [[ -e "${path}/data.ext4" ]]; then
-        images="${images} --image-name data --image-file ${path}/data.ext4"
-    fi
+    #if [[ -e "${path}/data.ext4" ]]; then
+    #    images="${images} --image-name data --image-file ${path}/data.ext4"
+    #fi
 
     sudo ${PATH_ROOT}/build-scripts/debian/cix_tool --release-tool --gpt --create -f ${file} ${images}
     sudo chown $USER:$USER ${file}
