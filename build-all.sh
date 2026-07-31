@@ -40,28 +40,33 @@ for_each_build_script() {
 readonly DO_DESC_build="build all modules"
 
 do_build() {
-    # Override local debs and txt only when -K docker
-    if [[ "${DOCKER_MODE}" == "docker" ]]; then
-        echo "DOCKER_MODE=${DOCKER_MODE}, copy local debs/txt"
 
-        if [[ -d "${PATH_ROOT}/debs" ]]; then
-            mkdir -p "${PATH_ROOT}/ext/output/cix_evb/debs"
+    if [[ "${DOCKER_MODE}" == "docker" || "${DOCKER_MODE}" == "none" ]]; then
+    local debs_src="${PATH_ROOT}/debs/${DOCKER_MODE}"
+    local debs_dst="${PATH_ROOT}/ext/output/cix_evb/debs"
 
-            if ls "${PATH_ROOT}/debs/"*.deb >/dev/null 2>&1; then
-                cp -avf "${PATH_ROOT}/debs/"*.deb \
-                    "${PATH_ROOT}/ext/output/cix_evb/debs/"
-            fi
+    echo "DOCKER_MODE=${DOCKER_MODE}, copy local debs/txt from ${debs_src}"
 
-            if ls "${PATH_ROOT}/debs/"*.txt >/dev/null 2>&1; then
-                cp -avf "${PATH_ROOT}/debs/"*.txt \
-                    "${PATH_ROOT}/ext/"
-            fi
+    if [[ -d "${debs_src}" ]]; then
+        mkdir -p "${debs_dst}"
+
+        if ls "${debs_src}/"*.deb >/dev/null 2>&1; then
+            cp -avf "${debs_src}/"*.deb "${debs_dst}/"
         else
-            echo "no ${PATH_ROOT}/debs directory, skip"
+            echo "no deb files in ${debs_src}, skip deb copy"
         fi
-    else
-        echo "DOCKER_MODE=${DOCKER_MODE}, skip local debs/txt copy"
-    fi
+
+        if ls "${debs_src}/"*.txt >/dev/null 2>&1; then
+            cp -avf "${debs_src}/"*.txt "${PATH_ROOT}/ext/"
+        else
+            echo "no txt files in ${debs_src}, skip txt copy"
+        fi
+    	else
+        echo "no ${debs_src} directory, skip local debs/txt copy"
+    	fi
+	else
+    	echo "DOCKER_MODE=${DOCKER_MODE}, skip local debs/txt copy"
+	fi
 
     if [[ -e "${PATH_ROOT}/output" ]]; then
         cp -drfp "${PATH_ROOT}/ext/output" "${PATH_ROOT}"
